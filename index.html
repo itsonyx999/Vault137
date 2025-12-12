@@ -364,14 +364,6 @@
     .subsections-list-container { margin-left: 20px; margin-top: 5px; padding-left: 15px; border-left: 1px dashed color-mix(in srgb, var(--border-color) 30%, transparent); }
     #add-new-top-category-btn, .add-new-subsection-btn { margin-top: 10px; }
   </style>
-<script type="importmap">
-{
-  "imports": {
-    "react/": "https://esm.sh/react@^19.1.0/"
-  }
-}
-</script>
-<link rel="stylesheet" href="/index.css">
 </head>
 <body>
   <!-- SVG Filters for Funbox - Hidden from display -->
@@ -2332,8 +2324,5 @@
     const cropperElements = { overlay: get('thumbnail-cropper-overlay'), modal: get('thumbnail-cropper-modal'), imageToCrop: get('image-to-crop'), container: get('cropper-container'), selection: get('crop-selection'), confirmBtn: get('confirm-crop-btn'), cancelBtn: get('cancel-crop-btn')}; let cropData = { x: 0, y: 0, width: 100, height: 100 }; let cropperImage = null; entryThumbnail.addEventListener('change', function(e) { if (e.target.files && e.target.files[0]) { originalImageForCropping = e.target.files[0]; const reader = new FileReader(); reader.onload = function(event) { cropperElements.imageToCrop.src = event.target.result; showModal(cropperElements.overlay, cropperElements.modal); setTimeout(initCropper, 50); }; reader.readAsDataURL(e.target.files[0]); }}); function initCropper() { cropperImage = cropperElements.imageToCrop; const container = cropperElements.container; const imageAspectRatio = cropperImage.naturalWidth / cropperImage.naturalHeight; let displayWidth = Math.min(cropperImage.naturalWidth, container.offsetWidth); let displayHeight = displayWidth / imageAspectRatio; if (displayHeight > container.offsetHeight && container.offsetHeight > 0) { displayHeight = container.offsetHeight; displayWidth = displayHeight * imageAspectRatio; } cropperImage.style.width = displayWidth + 'px'; cropperImage.style.height = displayHeight + 'px'; const size = Math.min(displayWidth, displayHeight) * 0.8; cropData.width = size; cropData.height = size; cropData.x = (displayWidth - size) / 2; cropData.y = (displayHeight - size) / 2; updateCropSelection();} function updateCropSelection() { const sel = cropperElements.selection; sel.style.left = cropData.x + 'px'; sel.style.top = cropData.y + 'px'; sel.style.width = cropData.width + 'px'; sel.style.height = cropData.height + 'px';} let isDragging = false; let dragStartX, dragStartY, initialCropX, initialCropY; cropperElements.selection.addEventListener('mousedown', (e) => { isDragging = true; dragStartX = e.clientX; dragStartY = e.clientY; initialCropX = cropData.x; initialCropY = cropData.y; cropperElements.selection.style.cursor = 'grabbing'; e.preventDefault(); }); document.addEventListener('mousemove', (e) => { if (!isDragging || !cropperImage) return; let dx = e.clientX - dragStartX; let dy = e.clientY - dragStartY; cropData.x = Math.max(0, Math.min(initialCropX + dx, cropperImage.offsetWidth - cropData.width)); cropData.y = Math.max(0, Math.min(initialCropY + dy, cropperImage.offsetHeight - cropData.height)); updateCropSelection(); }); document.addEventListener('mouseup', () => { if(isDragging) { isDragging = false; cropperElements.selection.style.cursor = 'move'; } }); cropperElements.confirmBtn.addEventListener('click', (e) => { e.preventDefault(); if (!cropperImage || !originalImageForCropping) return; const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d'); const scaleX = cropperImage.naturalWidth / cropperImage.offsetWidth; const scaleY = cropperImage.naturalHeight / cropperImage.offsetHeight; const sx = cropData.x * scaleX; const sy = cropData.y * scaleY; const sWidth = cropData.width * scaleX; const sHeight = cropData.height * scaleY; const targetSize = 256; canvas.width = targetSize; canvas.height = targetSize; ctx.drawImage(cropperImage, sx, sy, sWidth, sHeight, 0, 0, targetSize, targetSize); tempCroppedImageData = canvas.toDataURL(originalImageForCropping.type.startsWith('image/') ? originalImageForCropping.type : 'image/png'); currentThumbnailPreview.src = tempCroppedImageData; thumbnailPreviewContainer.style.display = 'flex'; removeThumbnailFlag = false; hideModal(cropperElements.overlay, cropperElements.modal); entryThumbnail.value = ''; }); cropperElements.cancelBtn.addEventListener('click', (e) => { e.preventDefault(); hideModal(cropperElements.overlay, cropperElements.modal); entryThumbnail.value = ''; });
     }); // End DOMContentLoaded
   </script>
-  <!-- ES6 Module Loader - index.tsx should contain application logic or import other modules -->
-  <script type="module" src="index.tsx"></script>
-<script type="module" src="/index.tsx"></script>
 </body>
 </html>
